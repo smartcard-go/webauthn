@@ -10,6 +10,7 @@ import (
 	"errors"
 	"math/big"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/fxamacker/cbor/v2"
@@ -82,7 +83,15 @@ func TestDiscoverAndAlgorithmsOverHIDAndNFC(t *testing.T) {
 					auth := ctaptest.New()
 					tr.attach(t, auth)
 
-					client := webauthn.New(webauthn.WithTransport(tr.transport))
+					var touches atomic.Int32
+					client := webauthn.New(
+						webauthn.WithTransport(tr.transport),
+						webauthn.WithInteraction(&webauthn.Callbacks{
+							OnTouch: func(context.Context, webauthn.DeviceInfo) {
+								touches.Add(1)
+							},
+						}),
+					)
 					devs, err := client.Discover(t.Context())
 					if err != nil {
 						t.Fatalf("Discover: %v", err)
@@ -217,6 +226,9 @@ func TestDiscoverAndAlgorithmsOverHIDAndNFC(t *testing.T) {
 						RejectClonedSignCount: true,
 					}); !errors.Is(err, webauthn.ErrInvalidAssertion) {
 						t.Fatalf("expected ErrInvalidAssertion when RejectClonedSignCount=true, got %v", err)
+					}
+					if gotTouches := touches.Load(); gotTouches < 2 {
+						t.Fatalf("OnTouch count = %d, want >= 2 (Create + Get)", gotTouches)
 					}
 				})
 			}

@@ -364,6 +364,7 @@ func (c *Client) Create(ctx context.Context, origin string, opts CreationOptions
 		req.Extensions = nil
 	}
 
+	c.interaction.OnTouchRequired(ctx, devInfo)
 	resp, err := dev.MakeCredential(ctx, req)
 	if err != nil {
 		return nil, mapCTAPError(err)
@@ -619,6 +620,7 @@ func (c *Client) Get(ctx context.Context, origin string, opts RequestOptions) (*
 		req.Extensions = nil
 	}
 
+	c.interaction.OnTouchRequired(ctx, devInfo)
 	assertions, err := dev.GetAssertion(ctx, req)
 	if err != nil {
 		// U2F appid fallback when CTAP2 finds no matching credentials on an AppID-migrated credential.

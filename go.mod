@@ -7,6 +7,7 @@ require (
 	github.com/smartcard-go/ctap v0.0.0-20261211142218-4db09ff35a58
 	github.com/smartcard-go/hid v0.0.0-20261211141821-c3dc91b4d61b
 	github.com/smartcard-go/pcsc v0.0.3-0.20261210092439-16830a802d00
+	golang.org/x/net v0.65.0
 )
 
 require (

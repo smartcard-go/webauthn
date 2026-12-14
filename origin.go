@@ -5,6 +5,8 @@ import (
 	"net/netip"
 	"net/url"
 	"strings"
+
+	"golang.org/x/net/publicsuffix"
 )
 
 // ValidateOriginAndRPID validates caller origin and effective RP ID per W3C WebAuthn
@@ -108,11 +110,19 @@ func rpIDMatchesOriginHost(_ string, originHost, rpID string) bool {
 	if _, err := netip.ParseAddr(rpID); err == nil {
 		return false
 	}
-	// Disallow single-label suffix matching (e.g. rpId="com" for origin="example.com").
-	if !strings.Contains(rpID, ".") {
+	if !strings.HasSuffix(originHost, "."+rpID) {
 		return false
 	}
-	return strings.HasSuffix(originHost, "."+rpID)
+	// Reject public suffixes (e.g. "com", "co.uk", "github.io", "test").
+	if etld, _ := publicsuffix.PublicSuffix(rpID); rpID == etld {
+		return false
+	}
+	if etld1, err := publicsuffix.EffectiveTLDPlusOne(originHost); err == nil {
+		if rpID != etld1 && !strings.HasSuffix(rpID, "."+etld1) {
+			return false
+		}
+	}
+	return true
 }
 
 // ValidateAppID validates an FIDO U2F appid extension value against the caller origin and rpID.

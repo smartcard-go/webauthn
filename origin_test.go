@@ -97,6 +97,38 @@ func TestValidateOriginAndRPID(t *testing.T) {
 			wantErr: ErrRPIDMismatch,
 		},
 		{
+			name:    "multi-label public suffix co.uk rejected",
+			origin:  "https://evil.co.uk",
+			rpID:    "co.uk",
+			wantErr: ErrRPIDMismatch,
+		},
+		{
+			name:    "private public suffix github.io rejected",
+			origin:  "https://evil.github.io",
+			rpID:    "github.io",
+			wantErr: ErrRPIDMismatch,
+		},
+		{
+			name:       "registrable example.co.uk parent accepted",
+			origin:     "https://login.example.co.uk",
+			rpID:       "example.co.uk",
+			wantRPID:   "example.co.uk",
+			wantOrigin: "https://login.example.co.uk",
+		},
+		{
+			name:       "registrable example.test parent accepted",
+			origin:     "https://vault.example.test",
+			rpID:       "example.test",
+			wantRPID:   "example.test",
+			wantOrigin: "https://vault.example.test",
+		},
+		{
+			name:    "bare test suffix rejected",
+			origin:  "https://vault.test",
+			rpID:    "test",
+			wantErr: ErrRPIDMismatch,
+		},
+		{
 			name:    "ip origin rejects suffix",
 			origin:  "http://127.0.0.1:8080",
 			rpID:    "0.0.1",
